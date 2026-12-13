@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b0d">
+  <title>Page Not Found · The Blackwood Job</title>
+  <link rel="icon" type="image/svg+xml" href="/classic/favicon.svg">
+  <style>
+    @font-face { font-family: Cinzel; src: url(/fonts/Cinzel-Bold.ttf); font-weight: 700; font-display: swap; }
+    @font-face { font-family: Cormorant; src: url(/fonts/Cormorant-Medium.ttf); font-display: swap; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: Cormorant, Georgia, serif;
+      color: #ece3cf;
+      background: #0b0b0d url(/classic/rooms/exterior-1600.webp) center/cover fixed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(8,7,6,.65), rgba(8,7,6,.96) 75%);
+      z-index: -1;
+    }
+    main { max-width: 560px; }
+    .sub { font-family: Cinzel, serif; letter-spacing: .32em; font-size: 13px; color: #c9a24a; }
+    h1 { font-family: Cinzel, serif; font-size: clamp(32px, 6vw, 56px); margin: 10px 0 8px; color: #f1e4c2; }
+    p { font-size: 20px; line-height: 1.45; color: #c9c1b1; margin: 0 0 24px; }
+    .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    a.btn {
+      display: inline-block;
+      text-decoration: none;
+      background: #c9a24a;
+      color: #1a1408;
+      font-family: Cinzel, serif;
+      font-size: 13px;
+      letter-spacing: .14em;
+      padding: 10px 18px;
+      border-radius: 3px;
+    }
+    a.btn.secondary {
+      background: rgba(10,9,8,.72);
+      color: #e6c779;
+      border: 1px solid rgba(201,162,74,.55);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="sub">404 · LOCKED DOOR</div>
+    <h1>NOTHING HERE</h1>
+    <p>That corridor leads nowhere. Return to the entrance of Blackwood Manor to begin the job.</p>
+    <div class="actions">
+      <a class="btn" href="/">RETURN TO ENTRANCE</a>
+      <a class="btn secondary" href="/3d/">PLAY IN 3D</a>
+      <a class="btn secondary" href="/classic/">PLAY CLASSIC</a>
+    </div>
+  </main>
+</body>
+</html>

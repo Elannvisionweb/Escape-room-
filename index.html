@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Blackwood Job · A Digital Escape Room</title>
+  <meta name="description" content="60 minutes. One mansion. One missing emerald. A browser escape room about insurance, in 3D or classic 2D.">
+  <meta name="theme-color" content="#0b0b0d">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The Blackwood Job · A Digital Escape Room">
+  <meta property="og:description" content="60 Minutes. One Mansion. One Missing Emerald.">
+  <meta property="og:image" content="classic/rooms/exterior-1600.webp">
+  <link rel="icon" type="image/svg+xml" href="classic/favicon.svg">
+  <style>
+    @font-face { font-family: Cinzel; src: url(fonts/Cinzel-Bold.ttf); font-weight: 700; font-display: swap; }
+    @font-face { font-family: Cormorant; src: url(fonts/Cormorant-Medium.ttf); font-display: swap; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body { font-family: Cormorant, Georgia, serif; color: #ece3cf; background: #0b0b0d url(classic/rooms/exterior-1600.webp) center/cover fixed;
+           display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+    body::before { content: ""; position: fixed; inset: 0; background: radial-gradient(ellipse at center, rgba(8,7,6,.55), rgba(8,7,6,.94) 75%); z-index: -1; }
+    main { max-width: 860px; }
+    .sub { font-family: Cinzel, serif; letter-spacing: .32em; font-size: 13px; color: #c9a24a; }
+    h1 { font-family: Cinzel, serif; font-size: clamp(38px, 7vw, 80px); margin: 10px 0 4px; color: #f1e4c2; text-shadow: 0 0 24px rgba(230,199,121,.4); line-height: 1.05; }
+    .tag { font-size: clamp(20px, 2.6vw, 28px); color: #e6c779; font-style: italic; margin-bottom: 18px; }
+    p { font-size: 21px; line-height: 1.4; margin: 0 auto 26px; max-width: 680px; }
+    .cards { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+    a.card { flex: 1 1 280px; max-width: 360px; text-decoration: none; color: inherit; border: 1px solid rgba(201,162,74,.55); background: rgba(10,9,8,.72);
+             border-radius: 6px; padding: 22px 22px 20px; transition: transform .15s, border-color .15s, background .15s; }
+    a.card:hover, a.card:focus-visible { transform: translateY(-3px); border-color: #e6c779; background: rgba(201,162,74,.14); outline: none; }
+    .card h2 { font-family: Cinzel, serif; font-size: 22px; margin: 0 0 6px; color: #e6c779; letter-spacing: .06em; }
+    .card span { display: block; font-size: 18px; color: #c9c1b1; line-height: 1.35; }
+    .btn { display: inline-block; margin-top: 14px; background: #c9a24a; color: #1a1408; font-family: Cinzel, serif; font-size: 14px; letter-spacing: .14em; padding: 9px 18px; border-radius: 3px; }
+    .foot { margin-top: 26px; font-size: 15px; color: #a9a49a; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="sub">A DIGITAL ESCAPE ROOM</div>
+    <h1>THE BLACKWOOD JOB</h1>
+    <div class="tag">60 Minutes. One Mansion. One Missing Emerald.</div>
+    <p>A client has offered you a fortune to take the Blackwood Emerald. The mansion is said to be haunted, and nobody who goes in at night stays long. You have until dawn.</p>
+    <div class="cards">
+      <a class="card" href="3d/">
+        <h2>Play in 3D</h2>
+        <span>Walk the mansion in first person. Best on a laptop or desktop with a mouse and keyboard (Chrome, Edge or Firefox).</span>
+        <div class="btn">ENTER THE MANSION</div>
+      </a>
+      <a class="card" href="classic/">
+        <h2>Classic version</h2>
+        <span>The same story and puzzles as illustrated scenes. Loads fast and works on phones and tablets.</span>
+        <div class="btn">PLAY CLASSIC</div>
+      </a>
+    </div>
+    <div class="foot">In partnership with Chubb · About 60 minutes · Progress saves in your browser</div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>if (!location.pathname.endsWith('/') && !location.pathname.endsWith('.html')) location.replace(location.pathname + '/' + location.search + location.hash);</script>
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0b0b0d">
+  <link rel="icon" type="image/svg+xml" href="../classic/favicon.svg">
+  <title>The Blackwood Job 3D</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0b0d; }
+    #unity-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; background: #0b0b0d; outline: none; }
+    #loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+              background: radial-gradient(ellipse at center, #1c1712 0%, #0b0b0d 70%); color: #ece3cf;
+              font-family: Georgia, 'Times New Roman', serif; transition: opacity .6s; z-index: 2; }
+    #loader h1 { font-weight: normal; letter-spacing: .3em; font-size: clamp(22px, 4vw, 44px); margin: 0 0 6px; color: #e6c779; text-transform: uppercase; }
+    #loader p { margin: 0 0 28px; color: #a9a49a; font-style: italic; letter-spacing: .05em; }
+    #bar { width: min(420px, 70vw); height: 3px; background: rgba(201,162,74,.18); }
+    #fill { width: 0; height: 100%; background: #c9a24a; box-shadow: 0 0 12px #c9a24a; transition: width .2s; }
+    #pct { margin-top: 12px; font-size: 13px; letter-spacing: .25em; color: #a9a49a; }
+    #warn { position: fixed; left: 0; right: 0; top: 0; z-index: 3; font: 14px sans-serif; color: #000; }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="loader">
+    <h1>The Blackwood Job 3D</h1>
+    <p>Blackwood Manor, the night of the claim…</p>
+    <div id="bar"><div id="fill"></div></div>
+    <div id="pct">LOADING 0%</div>
+  </div>
+  <div id="warn"></div>
+  <script>
+    function showBanner(msg, type) {
+      if (type !== 'error' && type !== 'warning') return;
+      var d = document.createElement('div');
+      d.style.cssText = 'padding:8px;background:' + (type === 'error' ? '#e66' : '#ec6');
+      d.textContent = msg; document.getElementById('warn').appendChild(d);
+      if (type === 'warning') setTimeout(function () { d.remove(); }, 5000);
+    }
+    var b = "Build";
+    var config = {
+      arguments: [],
+      dataUrl: b + "/WebGL.data.unityweb",
+      frameworkUrl: b + "/WebGL.framework.js.unityweb",
+      codeUrl: b + "/WebGL.wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "Blackwood",
+      productName: "The Blackwood Job 3D",
+      productVersion: "0.1.0",
+      showBanner: showBanner,
+      // a refused pointer-lock request (iframes, some browsers, re-lock too soon) is not fatal: drag-to-look still works
+      errorHandler: function (err) { return /pointer ?lock|WrongDocumentError/i.test(String(err && (err.message || err))); },
+      autoSyncPersistentDataPath: true,
+      // straight alpha: semi-transparent UI would otherwise be composited too bright by the browser
+      webglContextAttributes: { preserveDrawingBuffer: false, powerPreference: 2, premultipliedAlpha: false },
+    };
+    var canvas = document.getElementById('unity-canvas');
+    function progress(p) {
+      document.getElementById('fill').style.width = (100 * p) + '%';
+      document.getElementById('pct').textContent = 'LOADING ' + Math.round(100 * p) + '%';
+    }
+    // Static hosts such as Cloudflare Pages cap single files at 25 MiB, so the deploy script may split the
+    // data file into parts listed in Build/data-parts.json. Download the parts, join them, hand Unity a blob URL.
+    function loadSplitData() {
+      return fetch(b + '/data-parts.json', { cache: 'no-cache' }).then(function (r) {
+        if (r.status === 404) return null;
+        if (!r.ok) throw new Error('Failed to load Build/data-parts.json (' + r.status + ')');
+        return r.json().then(function (meta) {
+          var got = new Array(meta.parts.length).fill(0);
+          return Promise.all(meta.parts.map(function (name, i) {
+            return fetch(b + '/' + name).then(function (res) {
+              if (!res.ok) throw new Error('Failed to load Build/' + name + ' (' + res.status + ')');
+              if (!res.body || !res.body.getReader) {
+                return res.blob().then(function (bl) {
+                  got[i] = bl.size;
+                  progress(0.75 * got.reduce(function (a, c) { return a + c; }, 0) / meta.size);
+                  return bl;
+                });
+              }
+              var reader = res.body.getReader(), chunks = [];
+              function pump() {
+                return reader.read().then(function (x) {
+                  if (x.done) return new Blob(chunks);
+                  chunks.push(x.value); got[i] += x.value.length;
+                  progress(0.75 * got.reduce(function (a, c) { return a + c; }, 0) / meta.size);
+                  return pump();
+                });
+              }
+              return pump();
+            });
+          })).then(function (blobs) { return URL.createObjectURL(new Blob(blobs, { type: 'application/octet-stream' })); });
+        });
+      });
+    }
+    var s = document.createElement('script');
+    s.src = b + "/WebGL.loader.js";
+    s.onerror = function () {
+      showBanner('Failed to load Build/WebGL.loader.js. Please refresh and try again.', 'error');
+    };
+    s.onload = function () {
+      var loadedBlobUrl = null;
+      loadSplitData().then(function (blobUrl) {
+        var base = 0, span = 1;
+        if (blobUrl) { loadedBlobUrl = blobUrl; config.dataUrl = blobUrl; base = 0.75; span = 0.25; }
+        return createUnityInstance(canvas, config, function (p) { progress(base + span * p); });
+      }).then(function () {
+        if (loadedBlobUrl) URL.revokeObjectURL(loadedBlobUrl);
+        var l = document.getElementById('loader'); l.style.opacity = 0;
+        setTimeout(function () { l.remove(); }, 700);
+        canvas.focus();
+      }).catch(function (m) {
+        if (loadedBlobUrl) URL.revokeObjectURL(loadedBlobUrl);
+        var msg = String(m && (m.message || m) || 'Failed to start 3D game.');
+        showBanner(msg, 'error');
+        document.getElementById('pct').textContent = 'FAILED TO LOAD';
+      });
+    };
+    document.body.appendChild(s);
+  </script>
+</body>
+</html>
