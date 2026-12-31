@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#0b0b0d">
   <link rel="icon" type="image/svg+xml" href="../classic/favicon.svg">
+  <script src="/tracker.js"></script>
   <title>The Blackwood Job 3D</title>
   <style>
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0b0d; }
@@ -106,6 +107,7 @@
         return createUnityInstance(canvas, config, function (p) { progress(base + span * p); });
       }).then(function () {
         if (loadedBlobUrl) URL.revokeObjectURL(loadedBlobUrl);
+        if (window.BlackwoodTracker) window.BlackwoodTracker.gameLoaded();
         var l = document.getElementById('loader'); l.style.opacity = 0;
         setTimeout(function () { l.remove(); }, 700);
         canvas.focus();

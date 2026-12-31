@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Organizer Dashboard · The Blackwood Job</title>
+  <link rel="icon" type="image/svg+xml" href="/classic/favicon.svg">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #0c0b09; color: #ece3cf; min-height: 100vh; }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 24px; border-bottom: 1px solid rgba(201,162,74,.28); background: #12100d; }
+    header h1 { margin: 0; font-size: 18px; letter-spacing: .12em; text-transform: uppercase; color: #e6c779; }
+    header .sub { font-size: 12px; color: #a9a49a; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 20px 24px 48px; }
+    .login-box { max-width: 420px; margin: 72px auto; background: #14120e; border: 1px solid rgba(201,162,74,.45); border-radius: 8px; padding: 28px; }
+    .login-box h2 { margin: 0 0 8px; color: #e6c779; font-size: 20px; }
+    .login-box p { margin: 0 0 16px; color: #a9a49a; font-size: 14px; line-height: 1.45; }
+    input, select, textarea, button { font-family: inherit; }
+    input[type="password"], input[type="text"], select, textarea { background: #0b0a09; border: 1px solid rgba(201,162,74,.38); color: #f1e4c2; border-radius: 4px; padding: 8px 10px; font-size: 14px; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #e6c779; }
+    button { background: #c9a24a; color: #1a1408; border: 0; border-radius: 4px; padding: 8px 14px; font-weight: 600; font-size: 13px; cursor: pointer; }
+    button.secondary { background: transparent; border: 1px solid rgba(201,162,74,.45); color: #e6c779; }
+    button.danger { background: rgba(248,113,113,.15); border: 1px solid rgba(248,113,113,.45); color: #fca5a5; padding: 4px 8px; font-size: 11px; }
+    button.small { padding: 4px 8px; font-size: 11px; }
+    .err { color: #f87171; font-size: 13px; margin-top: 8px; min-height: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi { background: #14120e; border: 1px solid rgba(201,162,74,.25); border-radius: 6px; padding: 14px 16px; }
+    .kpi .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #a9a49a; }
+    .kpi .val { font-size: 26px; font-weight: 700; color: #f1e4c2; margin-top: 4px; }
+    .kpi.live .val { color: #4ade80; }
+    .kpi.warn .val { color: #fbbf24; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .table-wrap { overflow-x: auto; border: 1px solid rgba(201,162,74,.25); border-radius: 6px; background: #12100d; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 980px; }
+    th, td { padding: 10px 10px; text-align: left; border-bottom: 1px solid rgba(255,255,255,.06); vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #c9a24a; background: #181511; position: sticky; top: 0; }
+    tr:hover td { background: rgba(201,162,74,.05); }
+    .pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .p-completed { background: rgba(74,222,128,.15); color: #4ade80; }
+    .p-playing { background: rgba(201,162,74,.2); color: #e6c779; }
+    .p-expired { background: rgba(248,113,113,.15); color: #fca5a5; }
+    .p-registered { background: rgba(148,163,184,.18); color: #cbd5e1; }
+    .flag { display: inline-block; background: rgba(251,191,36,.15); border: 1px solid rgba(251,191,36,.4); color: #fbbf24; font-size: 10px; padding: 1px 6px; border-radius: 4px; margin: 1px 2px 1px 0; }
+    .split { font-size: 11px; color: #c9c1b1; white-space: nowrap; }
+    .muted { color: #8c857b; font-size: 11px; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.78); align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-bg.open { display: flex; }
+    .modal { width: 100%; max-width: 560px; background: #14120e; border: 1px solid rgba(201,162,74,.5); border-radius: 8px; padding: 20px; }
+    .modal h3 { margin: 0 0 8px; color: #e6c779; }
+    .modal textarea { width: 100%; height: 170px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>The Blackwood Job · Competition Dashboard</h1>
+      <div class="sub" id="lastUpdated">Server-verified leaderboard &amp; anti-cheat monitor</div>
+    </div>
+    <div class="toolbar-group" id="headerActions" style="display:none">
+      <button class="secondary" id="seedBtn" type="button">Seed Invite Codes</button>
+      <button class="secondary" id="exportBtn" type="button">Export CSV</button>
+      <button class="secondary" id="refreshBtn" type="button">Refresh</button>
+      <button class="secondary" id="signOutBtn" type="button">Lock</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <form id="loginBox" class="login-box">
+      <h2>Organizer Access</h2>
+      <p>Enter your <code>ADMIN_KEY</code> configured in Cloudflare Pages environment variables. It is kept in memory only and sent via request header.</p>
+      <input id="adminKeyInput" type="password" placeholder="ADMIN_KEY" style="width:100%;margin-bottom:12px" autocomplete="off" required>
+      <button type="submit" style="width:100%">Unlock Dashboard</button>
+      <div id="loginErr" class="err"></div>
+    </form>
+
+    <div id="dashboard" class="hidden">
+      <div class="grid">
+        <div class="kpi live"><div class="lbl">Active Right Now</div><div class="val" id="kActive">0</div></div>
+        <div class="kpi"><div class="lbl">Total Attempts</div><div class="val" id="kAttempts">0</div></div>
+        <div class="kpi"><div class="lbl">Completed</div><div class="val" id="kCompleted">0</div></div>
+        <div class="kpi"><div class="lbl">Expired</div><div class="val" id="kExpired">0</div></div>
+        <div class="kpi"><div class="lbl">Fastest Finish</div><div class="val" id="kFastest">—</div></div>
+        <div class="kpi"><div class="lbl">Average Finish</div><div class="val" id="kAvg">—</div></div>
+        <div class="kpi warn"><div class="lbl">Flagged Runs</div><div class="val" id="kFlagged">0</div></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <select id="modeFilter">
+            <option value="all">All Modes</option>
+            <option value="classic">Classic Only</option>
+            <option value="3d">3D Only</option>
+          </select>
+          <select id="statusFilter">
+            <option value="all">All Statuses</option>
+            <option value="completed">Completed</option>
+            <option value="playing">Playing</option>
+            <option value="flagged">Flagged Only</option>
+            <option value="expired">Expired</option>
+          </select>
+          <input id="searchInput" type="text" placeholder="Search name, email, team, code">
+        </div>
+        <label style="font-size:13px;color:#c9c1b1;cursor:pointer">
+          <input type="checkbox" id="autoRefresh" checked> Auto-refresh (15s)
+        </label>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Player / Team</th>
+              <th>Mode</th>
+              <th>Status</th>
+              <th>Entry / Finish</th>
+              <th>Server Duration</th>
+              <th>Room Splits</th>
+              <th>Hints / Wrong / Tabs</th>
+              <th>Anti-Cheat Flags</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="seedModal" class="modal-bg">
+    <div class="modal">
+      <h3>Bulk Seed Invite / Team Codes</h3>
+      <p class="muted" style="margin:0 0 10px">One per line: <code>CODE,Name,Email,TeamName</code> (only CODE is required).</p>
+      <textarea id="seedText" placeholder="TEAM-001,Asha Rao,asha@example.com,Night Owls&#10;TEAM-002,Rohan Das,rohan@example.com,Clockbreakers"></textarea>
+      <div id="seedMsg" class="err" style="color:#4ade80"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+        <button class="secondary" type="button" id="closeSeed">Close</button>
+        <button type="button" id="runSeed">Import Codes</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var adminKey = '';
+      var allAttempts = [];
+      var timer = null;
+
+      function fmtDur(ms) {
+        if (typeof ms !== 'number') return '—';
+        var s = Math.max(0, Math.round(ms / 1000));
+        return Math.floor(s / 60) + 'm ' + String(s % 60).padStart(2, '0') + 's';
+      }
+
+      function fmtTime(ms) {
+        if (!ms) return '—';
+        return new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      }
+
+      function apiFetch(url, opts) {
+        var o = Object.assign({}, opts || {});
+        o.headers = Object.assign({}, o.headers || {}, { 'X-Admin-Key': adminKey });
+        return fetch(url, o);
+      }
+
+      function el(tag, props, text) {
+        var node = document.createElement(tag);
+        if (props) Object.keys(props).forEach(function (k) { node.setAttribute(k, props[k]); });
+        if (text != null) node.textContent = text;
+        return node;
+      }
+
+      function renderTable() {
+        var modeF = document.getElementById('modeFilter').value;
+        var statusF = document.getElementById('statusFilter').value;
+        var q = document.getElementById('searchInput').value.trim().toLowerCase();
+        var tbody = document.getElementById('tbody');
+        tbody.textContent = '';
+
+        var filtered = allAttempts.filter(function (a) {
+          if (modeF !== 'all' && a.mode !== modeF) return false;
+          if (statusF === 'flagged' && !a.review_flag) return false;
+          if (statusF !== 'all' && statusF !== 'flagged' && a.status !== statusF) return false;
+          if (q) {
+            var hay = [a.name, a.email, a.team_name, a.invite_code].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        var rank = 1;
+        filtered.forEach(function (a) {
+          var tr = document.createElement('tr');
+          tr.appendChild(el('td', null, a.status === 'completed' ? String(rank++) : '—'));
+
+          var pTd = document.createElement('td');
+          pTd.appendChild(el('div', { style: 'font-weight:600;color:#f1e4c2' }, a.name || '—'));
+          var meta = [a.team_name, a.invite_code, a.email].filter(Boolean).join(' · ');
+          if (meta) pTd.appendChild(el('div', { class: 'muted' }, meta));
+          tr.appendChild(pTd);
+
+          tr.appendChild(el('td', null, a.mode.toUpperCase()));
+
+          var stTd = document.createElement('td');
+          stTd.appendChild(el('span', { class: 'pill p-' + a.status }, a.is_active_now ? 'playing · live' : a.status));
+          tr.appendChild(stTd);
+
+          var tTd = document.createElement('td');
+          tTd.appendChild(el('div', { class: 'split' }, 'In: ' + fmtTime(a.started_at || a.entry_at)));
+          tTd.appendChild(el('div', { class: 'split' }, 'Out: ' + fmtTime(a.finished_at)));
+          tr.appendChild(tTd);
+
+          var dTd = el('td', { style: 'font-weight:700;color:#e6c779;white-space:nowrap' }, fmtDur(a.duration_ms));
+          tr.appendChild(dTd);
+
+          var spTd = document.createElement('td');
+          if (a.splits && a.splits.length) {
+            a.splits.forEach(function (sp) {
+              spTd.appendChild(el('div', { class: 'split' }, sp.room_id + ': ' + fmtDur(sp.split_ms)));
+            });
+          } else {
+            spTd.textContent = a.rooms_solved ? String(a.rooms_solved) + ' solved' : '—';
+          }
+          tr.appendChild(spTd);
+
+          tr.appendChild(el('td', { class: 'split' }, a.hints_used + ' / ' + a.wrong_answers + ' / ' + a.tab_switches));
+
+          var fTd = document.createElement('td');
+          if (a.review_flag) {
+            a.review_flag.split(',').forEach(function (fl) {
+              fTd.appendChild(el('span', { class: 'flag' }, fl.trim()));
+            });
+          } else {
+            fTd.appendChild(el('span', { class: 'muted' }, 'Clean'));
+          }
+          if (a.admin_note) fTd.appendChild(el('div', { class: 'muted' }, a.admin_note));
+          tr.appendChild(fTd);
+
+          var actTd = document.createElement('td');
+          actTd.style.whiteSpace = 'nowrap';
+          if (a.review_flag) {
+            var clr = el('button', { class: 'secondary small', type: 'button', style: 'margin-right:4px' }, 'Clear');
+            clr.addEventListener('click', function () {
+              apiFetch('/api/admin/action', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'clear_flags', attemptId: a.id, note: 'Reviewed OK' }),
+              }).then(loadStats);
+            });
+            actTd.appendChild(clr);
+          } else {
+            var flg = el('button', { class: 'secondary small', type: 'button', style: 'margin-right:4px' }, 'Flag');
+            flg.addEventListener('click', function () {
+              var note = prompt('Reason / note for flagging ' + a.name + ':', 'Manual review');
+              if (note === null) return;
+              apiFetch('/api/admin/action', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'flag_attempt', attemptId: a.id, flag: 'manual_review', note: note }),
+              }).then(loadStats);
+            });
+            actTd.appendChild(flg);
+          }
+          var rst = el('button', { class: 'danger', type: 'button' }, 'Reset');
+          rst.addEventListener('click', function () {
+            if (!confirm('Reset attempt for ' + a.name + '? This deletes their run so they can start again.')) return;
+            apiFetch('/api/admin/action', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'reset_attempt', attemptId: a.id }),
+            }).then(loadStats);
+          });
+          actTd.appendChild(rst);
+          tr.appendChild(actTd);
+
+          tbody.appendChild(tr);
+        });
+
+        if (!filtered.length) {
+          var tr = document.createElement('tr');
+          var td = el('td', { colspan: '10', style: 'text-align:center;color:#8c857b;padding:24px' }, 'No matching attempts yet.');
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+        }
+      }
+
+      function loadStats() {
+        if (!adminKey) return Promise.resolve();
+        return apiFetch('/api/admin/stats', { cache: 'no-store' })
+          .then(function (r) { return r.json().then(function (d) { return { status: r.status, data: d }; }); })
+          .then(function (res) {
+            if (!res.data || !res.data.ok) {
+              if (res.status === 401 || res.status === 403 || res.status === 503) {
+                document.getElementById('loginErr').textContent = (res.data && res.data.error) || 'Access denied.';
+                document.getElementById('loginBox').classList.remove('hidden');
+                document.getElementById('dashboard').classList.add('hidden');
+                document.getElementById('headerActions').style.display = 'none';
+                adminKey = '';
+              }
+              return;
+            }
+            var s = res.data.summary;
+            document.getElementById('loginBox').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            document.getElementById('headerActions').style.display = 'flex';
+            document.getElementById('kActive').textContent = String(s.currentlyPlaying);
+            document.getElementById('kAttempts').textContent = String(s.totalAttempts);
+            document.getElementById('kCompleted').textContent = String(s.totalCompleted);
+            document.getElementById('kExpired').textContent = String(s.totalExpired);
+            document.getElementById('kFastest').textContent = fmtDur(s.fastestDurationMs);
+            document.getElementById('kAvg').textContent = fmtDur(s.avgDurationMs);
+            document.getElementById('kFlagged').textContent = String(s.flaggedCount);
+            document.getElementById('lastUpdated').textContent = 'Updated ' + fmtTime(res.data.serverNow) + ' · ' + s.totalParticipants + ' registered participants';
+            allAttempts = res.data.attempts || [];
+            renderTable();
+          });
+      }
+
+      document.getElementById('loginBox').addEventListener('submit', function (e) {
+        e.preventDefault();
+        document.getElementById('loginErr').textContent = '';
+        adminKey = document.getElementById('adminKeyInput').value;
+        loadStats();
+      });
+
+      document.getElementById('signOutBtn').addEventListener('click', function () {
+        adminKey = '';
+        document.getElementById('adminKeyInput').value = '';
+        document.getElementById('loginBox').classList.remove('hidden');
+        document.getElementById('dashboard').classList.add('hidden');
+        document.getElementById('headerActions').style.display = 'none';
+      });
+
+      document.getElementById('refreshBtn').addEventListener('click', loadStats);
+      document.getElementById('modeFilter').addEventListener('change', renderTable);
+      document.getElementById('statusFilter').addEventListener('change', renderTable);
+      document.getElementById('searchInput').addEventListener('input', renderTable);
+
+      document.getElementById('exportBtn').addEventListener('click', function () {
+        apiFetch('/api/admin/export').then(function (r) {
+          if (!r.ok) return;
+          return r.blob().then(function (b) {
+            var u = URL.createObjectURL(b);
+            var a = document.createElement('a');
+            a.href = u;
+            a.download = 'blackwood-leaderboard.csv';
+            a.click();
+            URL.revokeObjectURL(u);
+          });
+        });
+      });
+
+      document.getElementById('seedBtn').addEventListener('click', function () {
+        document.getElementById('seedMsg').textContent = '';
+        document.getElementById('seedModal').classList.add('open');
+      });
+      document.getElementById('closeSeed').addEventListener('click', function () {
+        document.getElementById('seedModal').classList.remove('open');
+      });
+      document.getElementById('runSeed').addEventListener('click', function () {
+        var lines = document.getElementById('seedText').value.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+        var participants = lines.map(function (line) {
+          var p = line.split(',').map(function (x) { return x.trim(); });
+          return { code: p[0] || '', name: p[1] || p[0] || '', email: p[2] || '', teamName: p[3] || '' };
+        });
+        apiFetch('/api/admin/action', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'seed_participants', participants: participants }),
+        }).then(function (r) { return r.json(); }).then(function (res) {
+          var msg = document.getElementById('seedMsg');
+          if (res && res.ok) {
+            msg.style.color = '#4ade80';
+            msg.textContent = 'Imported ' + res.inserted + ' (skipped ' + res.skipped + ').';
+            loadStats();
+          } else {
+            msg.style.color = '#f87171';
+            msg.textContent = (res && res.error) || 'Import failed.';
+          }
+        });
+      });
+
+      timer = setInterval(function () {
+        if (adminKey && document.getElementById('autoRefresh').checked) loadStats();
+      }, 15000);
+    })();
+  </script>
+</body>
+</html>

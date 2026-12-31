@@ -1,0 +1,24 @@
+# Copy to wrangler.toml ONLY if deploying via Wrangler CLI.
+# Note: Do NOT commit real secrets here — set them in Cloudflare Pages Dashboard:
+#   Settings -> Environment variables (encrypted secrets)
+#
+# Required for backend:
+#   - D1 binding named: DB
+#   - Secret: SESSION_SECRET   (long random string, e.g. 64 hex chars)
+#   - Secret: ADMIN_KEY        (strong password for /admin/ dashboard)
+#
+# Optional:
+#   - GAME_DURATION_MINUTES = "60"
+#   - REQUIRE_LOGIN = "true"         (blocks direct access to /3d/ and /classic/ without check-in)
+#   - REQUIRE_INVITE_CODE = "true"   (only pre-seeded codes in `participants` table can play)
+#   - TURNSTILE_SITE_KEY = "..."     (public Cloudflare Turnstile site key)
+#   - TURNSTILE_SECRET_KEY = "..."   (encrypted Cloudflare Turnstile secret)
+
+name = "escape-room"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "blackwood-competition"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
